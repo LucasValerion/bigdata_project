@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ingest-bronze
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: download
+          image: curlimages/curl:latest
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              curl -fsSL -o /data/caracteristiques-2018.csv \
+                "https://static.data.gouv.fr/resources/base-de-donnees-accidents-corporels-de-la-circulation/20191014-111741/caracteristiques-2018.csv"
+              ls -l /data
+              sha256sum /data/caracteristiques-2018.csv
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      containers:
+        - name: upload
+          image: amazon/aws-cli:latest
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              aws s3 cp /data/caracteristiques-2018.csv "s3://$LAB_BUCKET_NAME/projet/bronze/caracteristiques-2018.csv"
+              aws s3 ls "s3://$LAB_BUCKET_NAME/projet/bronze/"
+          envFrom:
+            - configMapRef: { name: projet-s3-config }
+            - secretRef: { name: projet-s3-credentials }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      volumes:
+        - name: data
+          emptyDir: {}
