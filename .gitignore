@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Projet Big Data : pas de données dans Git
+*.csv
+*.parquet
+*.duckdb
+spark-warehouse/
+metastore_db/
