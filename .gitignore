@@ -228,3 +228,10 @@ __marimo__/
 *.duckdb
 spark-warehouse/
 metastore_db/
+
+# Projet Big Data : pas de données dans Git
+*.csv
+*.parquet
+*.duckdb
+spark-warehouse/
+metastore_db/
