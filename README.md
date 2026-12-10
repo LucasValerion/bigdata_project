@@ -36,7 +36,7 @@ Le pipeline a aussi été exécuté dans le bucket `user-l-valerion-ece`, avec l
 
 ## Procédure de reproduction
 Dans le terminal du service Onyxia :
-1. `cd /home/onyxia/work (ou se placer dans le répertoire souhaiter) && git clone https://github.com/LucasValerion/bigdata_project.git && cd bigdata_project`
+1. `cd /home/onyxia/work && git clone https://github.com/LucasValerion/bigdata_project.git && cd bigdata_project` (ou se placer dans le répertoire souhaité)
 2. `aws s3 --profile default ls` (vérifie que les identifiants S3 fonctionnent)
 3. Ingestion bronze (Job Kubernetes, `k8s/job-ingest-bronze.yaml`) : `bash src/01_ingest.sh`
 4. Contrôles qualité : `bash src/submit.sh src/02_quality.py`
